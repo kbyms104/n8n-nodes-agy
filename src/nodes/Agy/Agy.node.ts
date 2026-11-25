@@ -8,6 +8,39 @@ import {
 import { spawn } from 'child_process';
 import * as os from 'os';
 
+const ORCHESTRATOR_MODELS = [
+  'Orchestrator (Neon)',
+  'Orchestrator (Carbon)',
+  'Orchestrator (Argon)',
+];
+
+const STANDALONE_MODEL_OPTIONS = [
+  { name: 'Gemini 4 Neon (XHigh)', value: 'Gemini 4 Neon (XHigh)' },
+  { name: 'Gemini 4 Neon (High)', value: 'Gemini 4 Neon (High)' },
+  { name: 'Gemini 4 Neon (Medium)', value: 'Gemini 4 Neon (Medium)' },
+  { name: 'Gemini 4 Neon (Low)', value: 'Gemini 4 Neon (Low)' },
+  { name: 'Gemini 4 Carbon (High)', value: 'Gemini 4 Carbon (High)' },
+  { name: 'Gemini 4 Carbon (Medium)', value: 'Gemini 4 Carbon (Medium)' },
+  { name: 'Gemini 4 Carbon (Low)', value: 'Gemini 4 Carbon (Low)' },
+  { name: 'Gemini 4 Argon (High)', value: 'Gemini 4 Argon (High)' },
+  { name: 'Gemini 4 Argon (Medium)', value: 'Gemini 4 Argon (Medium)' },
+  { name: 'Gemini 4 Argon (Low)', value: 'Gemini 4 Argon (Low)' },
+  { name: 'Gemini 4 Hydrogen (XHigh)', value: 'Gemini 4 Hydrogen (XHigh)' },
+  { name: 'Gemini 4 Hydrogen (High)', value: 'Gemini 4 Hydrogen (High)' },
+  { name: 'Gemini 4 Hydrogen (Medium)', value: 'Gemini 4 Hydrogen (Medium)' },
+  { name: 'Gemini 4 Hydrogen (Low)', value: 'Gemini 4 Hydrogen (Low)' },
+  { name: 'Gemini 3.8 Flash (High)', value: 'Gemini 3.8 Flash (High)' },
+  { name: 'Gemini 3.8 Flash (Medium)', value: 'Gemini 3.8 Flash (Medium)' },
+  { name: 'Gemini 3.8 Flash (Low)', value: 'Gemini 3.8 Flash (Low)' },
+  { name: 'Claude Sonnet 5.5 (High)', value: 'Claude Sonnet 5.5 (High)' },
+  { name: 'Claude Sonnet 5.5 (Medium)', value: 'Claude Sonnet 5.5 (Medium)' },
+  { name: 'Claude Sonnet 5.5 (Low)', value: 'Claude Sonnet 5.5 (Low)' },
+  { name: 'Claude Opus 5.5 (High)', value: 'Claude Opus 5.5 (High)' },
+  { name: 'Claude Opus 5.5 (Medium)', value: 'Claude Opus 5.5 (Medium)' },
+  { name: 'Claude Opus 5.5 (Low)', value: 'Claude Opus 5.5 (Low)' },
+  { name: 'GPT-OSS 120B (Medium)', value: 'GPT-OSS 120B (Medium)' },
+];
+
 export class Agy implements INodeType {
   description: INodeTypeDescription = {
     displayName: 'AGY (Antigravity CLI)',
@@ -84,6 +117,38 @@ export class Agy implements INodeType {
         description: 'Exact model identifier passed to --model',
       },
       {
+        displayName: 'Orchestrator Planner Model',
+        name: 'orchestratorPlanner',
+        type: 'options',
+        displayOptions: {
+          show: {
+            model: ORCHESTRATOR_MODELS,
+          },
+        },
+        options: [
+          { name: 'Default (Preset)', value: '' },
+          ...STANDALONE_MODEL_OPTIONS,
+        ],
+        default: '',
+        description: 'Override the Planner model for Orchestrator via --settings (leave Default to use preset)',
+      },
+      {
+        displayName: 'Orchestrator Executor Model',
+        name: 'orchestratorExecutor',
+        type: 'options',
+        displayOptions: {
+          show: {
+            model: ORCHESTRATOR_MODELS,
+          },
+        },
+        options: [
+          { name: 'Default (Preset)', value: '' },
+          ...STANDALONE_MODEL_OPTIONS,
+        ],
+        default: '',
+        description: 'Override the Executor model for Orchestrator via --settings (leave Default to use preset)',
+      },
+      {
         displayName: 'Output Format',
         name: 'outputFormat',
         type: 'options',
@@ -148,6 +213,17 @@ export class Agy implements INodeType {
         description: 'Maximum execution timeout in seconds',
       },
       {
+        displayName: 'Session Settings (--settings)',
+        name: 'sessionSettings',
+        type: 'string',
+        typeOptions: {
+          rows: 3,
+        },
+        default: '',
+        placeholder: '{"orchestrator":{"planner":"Gemini 4 Neon (High)","executor":"Gemini 4 Hydrogen (Medium)"}}',
+        description: 'Session-only settings.json override passed to --settings (inline JSON object or file path)',
+      },
+      {
         displayName: 'Additional Flags',
         name: 'additionalArgs',
         type: 'string',
@@ -164,8 +240,10 @@ export class Agy implements INodeType {
     for (let itemIndex = 0; itemIndex < items.length; itemIndex++) {
       try {
         const prompt = this.getNodeParameter('prompt', itemIndex, '') as string;
-        const model = this.getNodeParameter('model', itemIndex, 'Gemini 3.6 Flash (High)') as string;
+        const model = this.getNodeParameter('model', itemIndex, 'Gemini 4 Hydrogen (High)') as string;
         const customModelName = this.getNodeParameter('customModelName', itemIndex, '') as string;
+        const orchestratorPlanner = (this.getNodeParameter('orchestratorPlanner', itemIndex, '') as string).trim();
+        const orchestratorExecutor = (this.getNodeParameter('orchestratorExecutor', itemIndex, '') as string).trim();
         const outputFormat = this.getNodeParameter('outputFormat', itemIndex, 'json') as string;
         const mode = this.getNodeParameter('mode', itemIndex, 'default') as string;
         const sandbox = this.getNodeParameter('sandbox', itemIndex, 'default') as string;
@@ -173,6 +251,7 @@ export class Agy implements INodeType {
         const userWorkingDir = this.getNodeParameter('workingDirectory', itemIndex, '') as string;
         const commandPath = this.getNodeParameter('commandPath', itemIndex, 'agy') as string;
         const timeoutSeconds = this.getNodeParameter('timeout', itemIndex, 300) as number;
+        const sessionSettingsRaw = (this.getNodeParameter('sessionSettings', itemIndex, '') as string).trim();
         const additionalArgsStr = this.getNodeParameter('additionalArgs', itemIndex, '') as string;
 
         // Resolve working directory: fallback to OS temp dir if empty
@@ -221,6 +300,49 @@ export class Agy implements INodeType {
         const targetModel = model === 'custom' ? customModelName.trim() : model;
         if (targetModel.length > 0) {
           args.push('--model', targetModel);
+        }
+
+        // 4.5. Session settings & Orchestrator Planner/Executor overrides (--settings)
+        const isOrchestrator = ORCHESTRATOR_MODELS.includes(model);
+        const hasOrchestratorOverride = isOrchestrator && (orchestratorPlanner.length > 0 || orchestratorExecutor.length > 0);
+        if (sessionSettingsRaw.length > 0) {
+          if (sessionSettingsRaw.startsWith('{')) {
+            let parsedSettings: Record<string, any>;
+            try {
+              parsedSettings = JSON.parse(sessionSettingsRaw);
+            } catch (err: any) {
+              throw new Error(`Invalid JSON in Session Settings (--settings): ${err.message}`);
+            }
+            if (!parsedSettings || typeof parsedSettings !== 'object' || Array.isArray(parsedSettings)) {
+              throw new Error('Session Settings (--settings) must be a JSON object');
+            }
+            if (hasOrchestratorOverride) {
+              const existingOrch =
+                parsedSettings.orchestrator &&
+                typeof parsedSettings.orchestrator === 'object' &&
+                !Array.isArray(parsedSettings.orchestrator)
+                  ? parsedSettings.orchestrator
+                  : {};
+              parsedSettings.orchestrator = {
+                ...existingOrch,
+                ...(orchestratorPlanner ? { planner: orchestratorPlanner } : {}),
+                ...(orchestratorExecutor ? { executor: orchestratorExecutor } : {}),
+              };
+            }
+            args.push('--settings', JSON.stringify(parsedSettings));
+          } else {
+            if (hasOrchestratorOverride) {
+              throw new Error(
+                'Cannot combine a Session Settings file path with Orchestrator Planner/Executor dropdown overrides. Use inline JSON or leave Planner/Executor on Default.',
+              );
+            }
+            args.push('--settings', sessionSettingsRaw);
+          }
+        } else if (hasOrchestratorOverride) {
+          const orchSettings: Record<string, string> = {};
+          if (orchestratorPlanner) orchSettings.planner = orchestratorPlanner;
+          if (orchestratorExecutor) orchSettings.executor = orchestratorExecutor;
+          args.push('--settings', JSON.stringify({ orchestrator: orchSettings }));
         }
 
         // 5. Execution mode (--mode)

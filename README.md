@@ -98,11 +98,13 @@ The AGY node returns structured JSON data ready for downstream n8n nodes (HTTP R
 | --- | --- | --- |
 | **Prompt / Instruction** | Main prompt or task instruction | Supports dynamic n8n expressions (`{{ $json.body.prompt }}`) |
 | **Model** | AI Model selection | `Gemini 4 Hydrogen (High)` (Default), `Gemini 4 Hydrogen (XHigh/Medium/Low)`, `Gemini 4 Neon (XHigh/High/Medium/Low)`, `Gemini 4 Carbon (High/Medium/Low)`, `Gemini 4 Argon (High/Medium/Low)`, `Orchestrator (Neon/Carbon/Argon)`, `Gemini 3.8 Flash (High/Medium/Low)`, `Claude Sonnet 5.5`, `Claude Opus 5.5`, `GPT-OSS 120B (Medium)`, or `Custom` |
+| **Orchestrator Planner / Executor Model** | Override Planner and Executor models when an Orchestrator model is selected | Shown for `Orchestrator (Neon/Carbon/Argon)`; defaults to preset |
 | **Output Format** | Output parsing format | `json` (Parsed object), `text` (Raw string), `stream-json` |
 | **Execution Mode** | AGY execution mode | `default`, `plan` (Planning mode), `accept-edits` |
 | **Terminal Sandbox** | Security isolation | `default`, `sandbox`, `no-sandbox` |
 | **Subagent Name** | Delegate to specialized subagent | e.g. `research`, `codebase-analyzer` |
 | **Working Directory** | Workspace project directory | Defaults to `/tmp` |
+| **Session Settings (`--settings`)** | Session-only `settings.json` JSON override or file path | Inline JSON object or file path (merged with Orchestrator overrides) |
 
 ---
 
