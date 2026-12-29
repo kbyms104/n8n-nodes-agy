@@ -66,8 +66,8 @@ The AGY node returns structured JSON data ready for downstream n8n nodes (HTTP R
     }
   },
   "prompt": "Refactor python function",
-  "model": "Gemini 4 Hydrogen (High)",
-  "command": "agy --dangerously-skip-permissions --output-format json --model \"Gemini 4 Hydrogen (High)\" -p \"Refactor python function\""
+  "model": "Gemini Helium (High)",
+  "command": "agy --dangerously-skip-permissions --output-format json --model \"Gemini Helium (High)\" -p \"Refactor python function\""
 }
 ```
 
@@ -82,7 +82,7 @@ The AGY node returns structured JSON data ready for downstream n8n nodes (HTTP R
 
 ### Example 1: Webhook → AGY AI → Slack Notification
 1. **Webhook Trigger**: Receives code review request or user prompt via HTTP POST.
-2. **AGY Node**: Runs prompt with `Gemini 4 Hydrogen (High)` in headless unattended mode.
+2. **AGY Node**: Runs prompt with `Gemini Helium (High)` in headless unattended mode.
 3. **Slack Node**: Sends `{{ $json.parsed.response }}` directly to your dev channel.
 
 ### Example 2: Scheduled Daily Code Health Check
@@ -97,8 +97,8 @@ The AGY node returns structured JSON data ready for downstream n8n nodes (HTTP R
 | Parameter | Description | Options / Defaults |
 | --- | --- | --- |
 | **Prompt / Instruction** | Main prompt or task instruction | Supports dynamic n8n expressions (`{{ $json.body.prompt }}`) |
-| **Model** | AI Model selection | `Gemini 4 Hydrogen (High)` (Default), `Gemini 4 Hydrogen (XHigh/Medium/Low)`, `Gemini 4 Neon (XHigh/High/Medium/Low)`, `Gemini 4 Carbon (High/Medium/Low)`, `Orchestrator (Neon/Carbon/Argon)`, `Claude Sonnet 5.5`, `Claude Opus 5.5`, or `Custom` |
-| **Orchestrator Planner / Executor Model** | Override Planner and Executor models when an Orchestrator model is selected | Shown for `Orchestrator (Neon/Carbon/Argon)`; defaults to preset |
+| **Model** | AI Model selection | `Gemini Helium (High)` (Default), `Gemini Helium (XHigh/Medium/Low)`, `Gemini Neon (XHigh/High/Medium/Low)`, `Gemini Carbon (High/Medium/Low)`, `Gemini Hydrogen (XHigh/High/Medium/Low)`, `Orchestrator (Neon/Carbon)`, `Claude Sonnet 5.5`, `Claude Opus 5.5`, or `Custom` |
+| **Orchestrator Planner / Executor Model** | Override Planner and Executor models when an Orchestrator model is selected | Shown for `Orchestrator (Neon/Carbon)`; defaults to preset |
 | **Output Format** | Output parsing format | `json` (Parsed object), `text` (Raw string), `stream-json` |
 | **Execution Mode** | AGY execution mode | `default`, `plan` (Planning mode), `accept-edits` |
 | **Terminal Sandbox** | Security isolation | `default`, `sandbox`, `no-sandbox` |

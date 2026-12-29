@@ -11,21 +11,27 @@ import * as os from 'os';
 const ORCHESTRATOR_MODELS = [
   'Orchestrator (Neon)',
   'Orchestrator (Carbon)',
-  'Orchestrator (Argon)',
 ];
 
+const normalizeLegacyModelName = (name: string): string =>
+  name.replace(/^Gemini 4 (Neon|Carbon|Hydrogen)\b/, 'Gemini $1');
+
 const STANDALONE_MODEL_OPTIONS = [
-  { name: 'Gemini 4 Neon (XHigh)', value: 'Gemini 4 Neon (XHigh)' },
-  { name: 'Gemini 4 Neon (High)', value: 'Gemini 4 Neon (High)' },
-  { name: 'Gemini 4 Neon (Medium)', value: 'Gemini 4 Neon (Medium)' },
-  { name: 'Gemini 4 Neon (Low)', value: 'Gemini 4 Neon (Low)' },
-  { name: 'Gemini 4 Carbon (High)', value: 'Gemini 4 Carbon (High)' },
-  { name: 'Gemini 4 Carbon (Medium)', value: 'Gemini 4 Carbon (Medium)' },
-  { name: 'Gemini 4 Carbon (Low)', value: 'Gemini 4 Carbon (Low)' },
-  { name: 'Gemini 4 Hydrogen (XHigh)', value: 'Gemini 4 Hydrogen (XHigh)' },
-  { name: 'Gemini 4 Hydrogen (High)', value: 'Gemini 4 Hydrogen (High)' },
-  { name: 'Gemini 4 Hydrogen (Medium)', value: 'Gemini 4 Hydrogen (Medium)' },
-  { name: 'Gemini 4 Hydrogen (Low)', value: 'Gemini 4 Hydrogen (Low)' },
+  { name: 'Gemini Neon (XHigh)', value: 'Gemini Neon (XHigh)' },
+  { name: 'Gemini Neon (High)', value: 'Gemini Neon (High)' },
+  { name: 'Gemini Neon (Medium)', value: 'Gemini Neon (Medium)' },
+  { name: 'Gemini Neon (Low)', value: 'Gemini Neon (Low)' },
+  { name: 'Gemini Carbon (High)', value: 'Gemini Carbon (High)' },
+  { name: 'Gemini Carbon (Medium)', value: 'Gemini Carbon (Medium)' },
+  { name: 'Gemini Carbon (Low)', value: 'Gemini Carbon (Low)' },
+  { name: 'Gemini Helium (XHigh)', value: 'Gemini Helium (XHigh)' },
+  { name: 'Gemini Helium (High)', value: 'Gemini Helium (High)' },
+  { name: 'Gemini Helium (Medium)', value: 'Gemini Helium (Medium)' },
+  { name: 'Gemini Helium (Low)', value: 'Gemini Helium (Low)' },
+  { name: 'Gemini Hydrogen (XHigh)', value: 'Gemini Hydrogen (XHigh)' },
+  { name: 'Gemini Hydrogen (High)', value: 'Gemini Hydrogen (High)' },
+  { name: 'Gemini Hydrogen (Medium)', value: 'Gemini Hydrogen (Medium)' },
+  { name: 'Gemini Hydrogen (Low)', value: 'Gemini Hydrogen (Low)' },
   { name: 'Claude Sonnet 5.5 (High)', value: 'Claude Sonnet 5.5 (High)' },
   { name: 'Claude Sonnet 5.5 (Medium)', value: 'Claude Sonnet 5.5 (Medium)' },
   { name: 'Claude Sonnet 5.5 (Low)', value: 'Claude Sonnet 5.5 (Low)' },
@@ -65,20 +71,23 @@ export class Agy implements INodeType {
         name: 'model',
         type: 'options',
         options: [
-          { name: 'Gemini 4 Neon (XHigh)', value: 'Gemini 4 Neon (XHigh)' },
-          { name: 'Gemini 4 Neon (High)', value: 'Gemini 4 Neon (High)' },
-          { name: 'Gemini 4 Neon (Medium)', value: 'Gemini 4 Neon (Medium)' },
-          { name: 'Gemini 4 Neon (Low)', value: 'Gemini 4 Neon (Low)' },
-          { name: 'Gemini 4 Carbon (High)', value: 'Gemini 4 Carbon (High)' },
-          { name: 'Gemini 4 Carbon (Medium)', value: 'Gemini 4 Carbon (Medium)' },
-          { name: 'Gemini 4 Carbon (Low)', value: 'Gemini 4 Carbon (Low)' },
-          { name: 'Gemini 4 Hydrogen (XHigh)', value: 'Gemini 4 Hydrogen (XHigh)' },
-          { name: 'Gemini 4 Hydrogen (High) - Default', value: 'Gemini 4 Hydrogen (High)' },
-          { name: 'Gemini 4 Hydrogen (Medium)', value: 'Gemini 4 Hydrogen (Medium)' },
-          { name: 'Gemini 4 Hydrogen (Low)', value: 'Gemini 4 Hydrogen (Low)' },
+          { name: 'Gemini Neon (XHigh)', value: 'Gemini Neon (XHigh)' },
+          { name: 'Gemini Neon (High)', value: 'Gemini Neon (High)' },
+          { name: 'Gemini Neon (Medium)', value: 'Gemini Neon (Medium)' },
+          { name: 'Gemini Neon (Low)', value: 'Gemini Neon (Low)' },
+          { name: 'Gemini Carbon (High)', value: 'Gemini Carbon (High)' },
+          { name: 'Gemini Carbon (Medium)', value: 'Gemini Carbon (Medium)' },
+          { name: 'Gemini Carbon (Low)', value: 'Gemini Carbon (Low)' },
+          { name: 'Gemini Helium (XHigh)', value: 'Gemini Helium (XHigh)' },
+          { name: 'Gemini Helium (High) - Default', value: 'Gemini Helium (High)' },
+          { name: 'Gemini Helium (Medium)', value: 'Gemini Helium (Medium)' },
+          { name: 'Gemini Helium (Low)', value: 'Gemini Helium (Low)' },
+          { name: 'Gemini Hydrogen (XHigh)', value: 'Gemini Hydrogen (XHigh)' },
+          { name: 'Gemini Hydrogen (High)', value: 'Gemini Hydrogen (High)' },
+          { name: 'Gemini Hydrogen (Medium)', value: 'Gemini Hydrogen (Medium)' },
+          { name: 'Gemini Hydrogen (Low)', value: 'Gemini Hydrogen (Low)' },
           { name: 'Orchestrator (Neon)', value: 'Orchestrator (Neon)' },
           { name: 'Orchestrator (Carbon)', value: 'Orchestrator (Carbon)' },
-          { name: 'Orchestrator (Argon)', value: 'Orchestrator (Argon)' },
           { name: 'Claude Sonnet 5.5 (High)', value: 'Claude Sonnet 5.5 (High)' },
           { name: 'Claude Sonnet 5.5 (Medium)', value: 'Claude Sonnet 5.5 (Medium)' },
           { name: 'Claude Sonnet 5.5 (Low)', value: 'Claude Sonnet 5.5 (Low)' },
@@ -87,7 +96,7 @@ export class Agy implements INodeType {
           { name: 'Claude Opus 5.5 (Low)', value: 'Claude Opus 5.5 (Low)' },
           { name: 'Custom Model Name', value: 'custom' },
         ],
-        default: 'Gemini 4 Hydrogen (High)',
+        default: 'Gemini Helium (High)',
         description: 'AI model to use for the AGY execution (--model)',
       },
       {
@@ -206,7 +215,7 @@ export class Agy implements INodeType {
           rows: 3,
         },
         default: '',
-        placeholder: '{"orchestrator":{"planner":"Gemini 4 Neon (High)","executor":"Gemini 4 Hydrogen (Medium)"}}',
+        placeholder: '{"orchestrator":{"planner":"Gemini Neon (High)","executor":"Gemini Helium (High)"}}',
         description: 'Session-only settings.json override passed to --settings (inline JSON object or file path)',
       },
       {
@@ -226,10 +235,15 @@ export class Agy implements INodeType {
     for (let itemIndex = 0; itemIndex < items.length; itemIndex++) {
       try {
         const prompt = this.getNodeParameter('prompt', itemIndex, '') as string;
-        const model = this.getNodeParameter('model', itemIndex, 'Gemini 4 Hydrogen (High)') as string;
+        const rawModel = this.getNodeParameter('model', itemIndex, 'Gemini Helium (High)') as string;
+        const model = rawModel === 'custom' ? rawModel : normalizeLegacyModelName(rawModel);
         const customModelName = this.getNodeParameter('customModelName', itemIndex, '') as string;
-        const orchestratorPlanner = (this.getNodeParameter('orchestratorPlanner', itemIndex, '') as string).trim();
-        const orchestratorExecutor = (this.getNodeParameter('orchestratorExecutor', itemIndex, '') as string).trim();
+        const orchestratorPlanner = normalizeLegacyModelName(
+          (this.getNodeParameter('orchestratorPlanner', itemIndex, '') as string).trim(),
+        );
+        const orchestratorExecutor = normalizeLegacyModelName(
+          (this.getNodeParameter('orchestratorExecutor', itemIndex, '') as string).trim(),
+        );
         const outputFormat = this.getNodeParameter('outputFormat', itemIndex, 'json') as string;
         const mode = this.getNodeParameter('mode', itemIndex, 'default') as string;
         const sandbox = this.getNodeParameter('sandbox', itemIndex, 'default') as string;
